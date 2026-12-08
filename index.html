@@ -74,6 +74,14 @@
     .rec .phone { font-size: .75rem; color: var(--dim); border: 1px solid var(--ghost); padding: 0 6px; border-radius: 4px; }
     .rec .note { grid-column: 2; margin: 2px 0 0; white-space: pre-line; font-size: .9rem; }
     .rec audio { grid-column: 2; width: 100%; max-width: 420px; height: 36px; margin-top: 6px; }
+    /* 文字稿：短的直接顯示，長的收起來 */
+    .ts { grid-column: 2; margin-top: 8px; max-width: 36em; font-size: .9rem; }
+    .ts p { margin: 0; white-space: pre-line; }
+    .ts .sum { color: var(--fg); margin-bottom: 4px; }
+    .ts details > summary { cursor: pointer; color: var(--dim); font-size: .85rem; width: fit-content; }
+    .ts details > summary:hover, .ts details > summary:focus-visible { color: var(--accent); outline: none; }
+    .ts details[open] > summary { margin-bottom: 4px; }
+    .ts .body { color: #ccc; border-left: 2px solid var(--ghost); padding-left: 12px; }
     .empty { padding: 28px; color: var(--dim); }
 
     @media (max-width: 760px) {
@@ -117,6 +125,31 @@
     const dots = d => d.replaceAll("-", ".");
     const len = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
     const WEEK = "日一二三四五六";
+
+    // 系列可有可無；舊資料沒有 series
+    const where = r => [r.category.name, r.series && r.series.name, r.book.name, r.chapter.name].filter(Boolean).join(" › ");
+
+    // 第一行「總結：」一直顯示；其餘太長就收起來
+    function transcript(text) {
+      const t = (text || "").trim();
+      if (!t) return null;
+      const box = el("div", "ts");
+      let rest = t;
+      if (t.startsWith("總結：") || t.startsWith("總結:")) {
+        const nl = t.indexOf("\n");
+        box.append(el("p", "sum", nl < 0 ? t : t.slice(0, nl)));
+        rest = nl < 0 ? "" : t.slice(nl + 1).trim();
+      }
+      if (!rest) return box;
+      if (rest.length <= 140 && rest.split("\n").length <= 3) {
+        box.append(el("p", "body", rest));
+      } else {
+        const d = el("details");
+        d.append(el("summary", "", `文字稿　${rest.replace(/\s/g, "").length} 字`), el("p", "body", rest));
+        box.append(d);
+      }
+      return box;
+    }
 
     let all = [];
     let only = "";
@@ -174,17 +207,18 @@
           const what = el("div", "what");
           what.append(
             el("span", "type", `${r.typeLabel} ${String(r.seq).padStart(2, "0")}`),
-            el("span", "where", [r.category.name, r.book.name, r.chapter.name].join("・")),
+            el("span", "where", where(r)),
             el("span", "len", len(r.durationSec || 0)),
           );
           if (r.source === "iphone") what.append(el("span", "phone", "手機"));
           row.append(t, what);
-          if (r.note) row.append(el("p", "note", r.note));
           const a = el("audio");
           a.controls = true;
           a.preload = "none";
           a.src = r.path.split("/").map(encodeURIComponent).join("/");
           row.append(a);
+          const ts = transcript(r.transcript);
+          if (ts) row.append(ts);
           sec.append(row);
         });
         $("#days").append(sec);

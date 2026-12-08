@@ -31,11 +31,13 @@ SpeakLog 練習錄音 mp3。紀錄在 speaklog。
       "typeLabel": "對話",
       "seq": 1,
       "category": { "name": "英文", "slug": "en" },
-      "book": { "name": "in use-Vacab", "slug": "in-use-vacab" },
-      "chapter": { "name": "a", "slug": "a" },
+      "series": { "name": "In Use", "slug": "in-use" },
+      "book": { "name": "單字 初級", "slug": "vocab-1" },
+      "chapter": { "name": "Unit 1", "slug": "unit-1" },
       "note": "",
       "source": "app",
-      "path": "en/in-use-vacab/a/2026-12-07_dialogue_01.mp3"
+      "path": "en/in-use/vocab-1/unit-1/2026-12-07_dialogue_3f9a0c1e.mp3",
+      "transcript": "總結：練習了 Unit 1 的對話。\nA: Hello...\nB: ..."
     }
   ]
 }
@@ -45,14 +47,22 @@ SpeakLog 練習錄音 mp3。紀錄在 speaklog。
 
 | 欄位 | 從哪裡來 |
 | --- | --- |
-| `id`、`createdAt`、`durationSec`、`type`、`typeLabel`、`seq`、`category`、`book`、`chapter`、`note`、`source` | 同名欄位，照抄 |
+| `id`、`createdAt`、`durationSec`、`type`、`typeLabel`、`seq`、`category`、`series`、`book`、`chapter`、`note`、`source` | 同名欄位，照抄。`series` 不在系列裡是 `null`；交接清單沒有這個欄位時也寫 `null` |
 | `date` | `createdAt` 的日期部分，例如 `2026-12-07` |
 | `time` | `createdAt` 的時和分，例如 `17:07` |
-| `path` | `target.path` |
+| `path` | `target.path`。書在系列裡時會多一層資料夾，例如 `en/in-use/vocab-1/unit-1/…`，照抄就好 |
+| `transcript` | Grok bot 聽錄音寫的文字稿（字串）。想放總結的話，寫在第一行，用「總結：」開頭，換行後再寫文字稿。換行在 JSON 裡寫成 `\n`。還沒寫就是 `null` |
 
 規則：
 
-1. 依 `id` 合併：已有的那筆整筆換成新的，沒有的加上。不要刪掉已有的。
+1. 依 `id` 合併：已有的那筆整筆換成新的（`transcript` 除外，見第 5 點），沒有的加上。不要刪掉已有的。
 2. 依 `createdAt` 由舊到新排。
 3. 和那次的 mp3 放在**同一個 commit**，先推這個倉庫，再推 speaklog。
-4. `note` 照抄，不要潤飾。這份清單是公開的，任何人都看得到筆記。
+4. `note` 照抄（現在一律是空字串）。網站不再顯示筆記。
+5. **已有的 `transcript` 要留著。** 合併時，那筆在清單裡已經有文字稿（不是 `null`、不是空字串），就保留原來的，不要被新上傳的蓋掉，也不要改成 `null`。只有主人明確叫你改那段文字稿時才改。
+6. 這份清單是公開的，任何人都看得到**文字稿**。錄音裡有不想公開的內容（別人的名字、私事），寫文字稿時先問主人。
+7. 舊的資料可能沒有 `series` 或 `transcript`，不用補，網站會照舊顯示。
+
+網站怎麼顯示：
+- 位置寫成「系列 › 書 › 章節」，沒有系列就是「書 › 章節」。錄音頁前面還會加上分類。
+- 文字稿顯示在播放器下面。短的直接顯示；長的收起來，按「文字稿」才打開。第一行是「總結：」的話，總結會一直顯示在外面。
