@@ -1,37 +1,4 @@
 {
   "version": 1,
-  "recordings": [
-    {
-      "id": "r_20261207170734_6b0d",
-      "date": "2026-12-07",
-      "time": "17:07",
-      "createdAt": "2026-12-07T17:07:34+08:00",
-      "durationSec": 11.8,
-      "type": "dialogue",
-      "typeLabel": "對話",
-      "seq": 1,
-      "category": { "name": "英文", "slug": "en" },
-      "book": { "name": "in use-Vacab", "slug": "in-use-vacab" },
-      "chapter": { "name": "a", "slug": "a" },
-      "note": "",
-      "source": "app",
-      "path": "en/in-use-vacab/a/2026-12-07_dialogue_01.mp3"
-    },
-    {
-      "id": "r_20261207175231_i4o0",
-      "date": "2026-12-07",
-      "time": "17:52",
-      "createdAt": "2026-12-07T17:52:31+08:00",
-      "durationSec": 3.2,
-      "type": "dialogue",
-      "typeLabel": "對話",
-      "seq": 2,
-      "category": { "name": "英文", "slug": "en" },
-      "book": { "name": "in use-Vacab", "slug": "in-use-vacab" },
-      "chapter": { "name": "a", "slug": "a" },
-      "note": "",
-      "source": "iphone",
-      "path": "en/in-use-vacab/a/2026-12-07_dialogue_02.mp3"
-    }
-  ]
+  "recordings": []
 }
